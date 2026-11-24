@@ -79,7 +79,7 @@ function validateEventDefinition(candidate: unknown): EventValidationResult {
 		if (typeof candidate.name === "string") {
 			return {
 				success: false,
-				error: `"${candidate.name}"·is·not·a·supported·Discord·client·event.`,
+				error: `"${candidate.name}" is not a supported Discord client event.`,
 			};
 		}
 
