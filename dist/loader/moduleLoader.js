@@ -34,7 +34,7 @@ async function collectModuleFiles(directory, recursive, allowedPrivateFileStems)
             }
             const entryPath = path.join(currentDirectory, entry.name);
             if (entry.isDirectory()) {
-                if (recursive) {
+                if (recursive && !entry.name.startsWith("_")) {
                     await visit(entryPath);
                 }
                 continue;
