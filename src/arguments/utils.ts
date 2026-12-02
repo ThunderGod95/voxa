@@ -172,6 +172,16 @@ function addSlashArgument(
 			);
 
 			break;
+
+		case "attachment":
+			builder.addAttachmentOption((option) =>
+				option
+					.setName(name)
+					.setDescription(schemaDefinition.description)
+					.setRequired(schemaDefinition.required),
+			);
+
+			break;
 	}
 }
 
@@ -391,6 +401,12 @@ function validateValueDefinition(
 		}
 
 		for (const variant of definition.value.variants) {
+			if (variant.type === "attachment") {
+				throw new Error(
+					`Union argument "${argumentName}" cannot contain attachment variants.`,
+				);
+			}
+
 			validateScalarValue(commandName, argumentName, variant);
 		}
 	}
@@ -524,6 +540,10 @@ export function validateArgumentSchema(
 		}
 
 		validateValueDefinition(commandName, name, definition);
+
+		if (definition.value.type === "attachment") {
+			continue;
+		}
 
 		if (definition.placement !== "positional") {
 			continue;

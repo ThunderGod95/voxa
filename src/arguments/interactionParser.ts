@@ -115,6 +115,10 @@ async function resolveInteractionValue(
 			rawValue = fetchedRole;
 			break;
 		}
+
+		case "attachment":
+			rawValue = interaction.options.getAttachment(name);
+			break;
 	}
 
 	if (rawValue === null) {

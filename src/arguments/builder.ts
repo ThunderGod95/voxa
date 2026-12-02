@@ -1,6 +1,10 @@
 import type {
 	ArgumentChoices,
 	ArgumentValueDefinition,
+	AttachmentArgumentDefinition,
+	AttachmentArgumentOptions,
+	AttachmentOptionDefinition,
+	AttachmentOptionOptions,
 	BooleanArgumentDefinition,
 	BooleanArgumentOptions,
 	BooleanOptionDefinition,
@@ -242,6 +246,13 @@ export const argument = {
 		);
 	},
 
+	/** Constructs a positional Discord attachment argument. */
+	attachment<const Required extends boolean = false>(
+		options: AttachmentArgumentOptions<Required>,
+	): AttachmentArgumentDefinition<Required> {
+		return createPositionalDefinition(value.attachment(), options);
+	},
+
 	/**
 	 * Constructs a positional union argument.
 	 *
@@ -400,6 +411,13 @@ export const option = {
 			}),
 			options,
 		);
+	},
+
+	/** Constructs a named Discord attachment option. */
+	attachment<const Required extends boolean = false>(
+		options: AttachmentOptionOptions<Required>,
+	): AttachmentOptionDefinition<Required> {
+		return createNamedDefinition(value.attachment(), options);
 	},
 
 	/**

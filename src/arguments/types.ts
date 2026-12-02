@@ -1,4 +1,5 @@
 import type {
+	Attachment,
 	AutocompleteInteraction,
 	GuildMember,
 	Role,
@@ -176,6 +177,11 @@ export interface TimeValueDefinition extends BaseValueDefinition<"time", Date> {
 	strict: boolean;
 }
 
+export type AttachmentValueDefinition = BaseValueDefinition<
+	"attachment",
+	Attachment
+>;
+
 /**
  * Value definitions that map directly onto one runtime parser.
  */
@@ -189,7 +195,8 @@ export type ScalarValueDefinition =
 	| RoleValueDefinition
 	| UrlValueDefinition
 	| TimezoneValueDefinition
-	| TimeValueDefinition;
+	| TimeValueDefinition
+	| AttachmentValueDefinition;
 
 /**
  * Semantic union of multiple possible value types.
@@ -632,6 +639,18 @@ export type TimeOptionOptions<Required extends boolean = false> =
 		TimeValueOptions & {
 			autocomplete?: ArgumentAutocompleteHandler<string>;
 		};
+
+export type AttachmentArgumentOptions<Required extends boolean = false> =
+	BaseInputOptions<Required>;
+
+export type AttachmentOptionOptions<Required extends boolean = false> =
+	NamedInputOptions<Required>;
+
+export type AttachmentArgumentDefinition<Required extends boolean = false> =
+	PositionalArgumentDefinition<AttachmentValueDefinition, Required>;
+
+export type AttachmentOptionDefinition<Required extends boolean = false> =
+	NamedOptionDefinition<AttachmentValueDefinition, Required>;
 
 /**
  * Options for a standalone semantic union.

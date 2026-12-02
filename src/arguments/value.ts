@@ -1,4 +1,4 @@
-import type { GuildMember, Role, User } from "discord.js";
+import { Attachment, type GuildMember, type Role, type User } from "discord.js";
 import { z } from "zod";
 import { getArgumentChoiceValues } from "./choices";
 import { parseNaturalTime } from "./timeParser";
@@ -7,6 +7,7 @@ import type {
 	ArgumentChoices,
 	ArgumentChoiceValue,
 	ArgumentValueDefinition,
+	AttachmentValueDefinition,
 	BooleanValueDefinition,
 	InferArgumentChoiceValue,
 	IntegerValueDefinition,
@@ -414,6 +415,16 @@ export const value = {
 		};
 	},
 
+	/** Constructs a Discord attachment value. */
+	attachment(): AttachmentValueDefinition {
+		return {
+			type: "attachment",
+			_schema: z.custom<Attachment>((input) => input instanceof Attachment, {
+				message: "Could not resolve a valid attachment.",
+			}),
+		};
+	},
+
 	/**
 	 * Constructs a semantic union.
 	 *
@@ -548,5 +559,8 @@ export function describeValueDefinition(
 
 		case "time":
 			return "time";
+
+		case "attachment":
+			return "attachment";
 	}
 }
