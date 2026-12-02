@@ -1,3 +1,4 @@
+import { Attachment } from "discord.js";
 import { z } from "zod";
 import { getArgumentChoiceValues } from "./choices";
 import { parseNaturalTime } from "./timeParser";
@@ -290,6 +291,15 @@ export const value = {
             _schema: schema,
         };
     },
+    /** Constructs a Discord attachment value. */
+    attachment() {
+        return {
+            type: "attachment",
+            _schema: z.custom((input) => input instanceof Attachment, {
+                message: "Could not resolve a valid attachment.",
+            }),
+        };
+    },
     /**
      * Constructs a semantic union.
      *
@@ -386,6 +396,8 @@ export function describeValueDefinition(definition) {
             return "timezone";
         case "time":
             return "time";
+        case "attachment":
+            return "attachment";
     }
 }
 //# sourceMappingURL=value.js.map

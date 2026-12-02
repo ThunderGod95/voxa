@@ -1,4 +1,4 @@
-import type { ArgumentChoices, ArgumentValueDefinition, BooleanValueDefinition, InferArgumentChoiceValue, IntegerValueDefinition, IntegerValueOptions, MemberValueDefinition, NumberValueDefinition, NumberValueOptions, RoleValueDefinition, RoleValueOptions, ScalarValueDefinition, StringValueDefinition, StringValueOptions, TimeValueDefinition, TimeValueOptions, TimezoneValueDefinition, UnionValueDefinition, UnionValueOptions, UrlValueDefinition, UrlValueOptions, UserValueDefinition } from "./types";
+import type { ArgumentChoices, ArgumentValueDefinition, AttachmentValueDefinition, BooleanValueDefinition, InferArgumentChoiceValue, IntegerValueDefinition, IntegerValueOptions, MemberValueDefinition, NumberValueDefinition, NumberValueOptions, RoleValueDefinition, RoleValueOptions, ScalarValueDefinition, StringValueDefinition, StringValueOptions, TimeValueDefinition, TimeValueOptions, TimezoneValueDefinition, UnionValueDefinition, UnionValueOptions, UrlValueDefinition, UrlValueOptions, UserValueDefinition } from "./types";
 /**
  * Factory for constructing semantic command values independently from their
  * message-command placement.
@@ -44,6 +44,8 @@ export declare const value: {
      * Constructs a natural-language date/time value.
      */
     time(options?: TimeValueOptions): TimeValueDefinition;
+    /** Constructs a Discord attachment value. */
+    attachment(): AttachmentValueDefinition;
     /**
      * Constructs a semantic union.
      *

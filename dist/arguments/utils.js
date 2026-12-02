@@ -108,6 +108,12 @@ function addSlashArgument(builder, name, schemaDefinition) {
                 .setDescription(schemaDefinition.description)
                 .setRequired(schemaDefinition.required));
             break;
+        case "attachment":
+            builder.addAttachmentOption((option) => option
+                .setName(name)
+                .setDescription(schemaDefinition.description)
+                .setRequired(schemaDefinition.required));
+            break;
     }
 }
 /**
@@ -237,6 +243,9 @@ function validateValueDefinition(commandName, argumentName, definition) {
                 `${definition.value.slashVariant}.`);
         }
         for (const variant of definition.value.variants) {
+            if (variant.type === "attachment") {
+                throw new Error(`Union argument "${argumentName}" cannot contain attachment variants.`);
+            }
             validateScalarValue(commandName, argumentName, variant);
         }
     }
@@ -318,6 +327,9 @@ export function validateArgumentSchema(commandName, schema) {
                 "have a description between 1 and 100 characters.");
         }
         validateValueDefinition(commandName, name, definition);
+        if (definition.value.type === "attachment") {
+            continue;
+        }
         if (definition.placement !== "positional") {
             continue;
         }

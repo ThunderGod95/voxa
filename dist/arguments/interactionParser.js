@@ -82,6 +82,9 @@ async function resolveInteractionValue(name, definition, interaction) {
             rawValue = fetchedRole;
             break;
         }
+        case "attachment":
+            rawValue = interaction.options.getAttachment(name);
+            break;
     }
     if (rawValue === null) {
         return {

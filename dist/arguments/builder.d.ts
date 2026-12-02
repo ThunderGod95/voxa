@@ -1,4 +1,4 @@
-import type { ArgumentChoices, BooleanArgumentDefinition, BooleanArgumentOptions, BooleanOptionDefinition, BooleanOptionOptions, InferArgumentChoiceValue, IntegerArgumentDefinition, IntegerArgumentOptions, IntegerOptionDefinition, IntegerOptionOptions, MemberArgumentDefinition, MemberArgumentOptions, MemberOptionDefinition, MemberOptionOptions, NumberArgumentDefinition, NumberArgumentOptions, NumberOptionDefinition, NumberOptionOptions, RoleArgumentDefinition, RoleArgumentOptions, RoleOptionDefinition, RoleOptionOptions, ScalarValueDefinition, StringArgumentDefinition, StringArgumentOptions, StringOptionDefinition, StringOptionOptions, TimeArgumentDefinition, TimeArgumentOptions, TimeOptionDefinition, TimeOptionOptions, TimezoneArgumentDefinition, TimezoneArgumentOptions, TimezoneOptionDefinition, TimezoneOptionOptions, UnionArgumentDefinition, UnionArgumentOptions, UnionOptionDefinition, UnionOptionOptions, UrlArgumentDefinition, UrlArgumentOptions, UrlOptionDefinition, UrlOptionOptions, UserArgumentDefinition, UserArgumentOptions, UserOptionDefinition, UserOptionOptions } from "./types";
+import type { ArgumentChoices, AttachmentArgumentDefinition, AttachmentArgumentOptions, AttachmentOptionDefinition, AttachmentOptionOptions, BooleanArgumentDefinition, BooleanArgumentOptions, BooleanOptionDefinition, BooleanOptionOptions, InferArgumentChoiceValue, IntegerArgumentDefinition, IntegerArgumentOptions, IntegerOptionDefinition, IntegerOptionOptions, MemberArgumentDefinition, MemberArgumentOptions, MemberOptionDefinition, MemberOptionOptions, NumberArgumentDefinition, NumberArgumentOptions, NumberOptionDefinition, NumberOptionOptions, RoleArgumentDefinition, RoleArgumentOptions, RoleOptionDefinition, RoleOptionOptions, ScalarValueDefinition, StringArgumentDefinition, StringArgumentOptions, StringOptionDefinition, StringOptionOptions, TimeArgumentDefinition, TimeArgumentOptions, TimeOptionDefinition, TimeOptionOptions, TimezoneArgumentDefinition, TimezoneArgumentOptions, TimezoneOptionDefinition, TimezoneOptionOptions, UnionArgumentDefinition, UnionArgumentOptions, UnionOptionDefinition, UnionOptionOptions, UrlArgumentDefinition, UrlArgumentOptions, UrlOptionDefinition, UrlOptionOptions, UserArgumentDefinition, UserArgumentOptions, UserOptionDefinition, UserOptionOptions } from "./types";
 /**
  * Factory for positional command arguments.
  *
@@ -26,6 +26,8 @@ export declare const argument: {
     timezone<const Required extends boolean = false>(options: TimezoneArgumentOptions<Required>): TimezoneArgumentDefinition<Required>;
     /** Constructs a positional natural-language time argument. */
     time<const Required extends boolean = false>(options: TimeArgumentOptions<Required>): TimeArgumentDefinition<Required>;
+    /** Constructs a positional Discord attachment argument. */
+    attachment<const Required extends boolean = false>(options: AttachmentArgumentOptions<Required>): AttachmentArgumentDefinition<Required>;
     /**
      * Constructs a positional union argument.
      *
@@ -65,6 +67,8 @@ export declare const option: {
     timezone<const Required extends boolean = false>(options: TimezoneOptionOptions<Required>): TimezoneOptionDefinition<Required>;
     /** Constructs a named natural-language time option. */
     time<const Required extends boolean = false>(options: TimeOptionOptions<Required>): TimeOptionDefinition<Required>;
+    /** Constructs a named Discord attachment option. */
+    attachment<const Required extends boolean = false>(options: AttachmentOptionOptions<Required>): AttachmentOptionDefinition<Required>;
     /**
      * Constructs a named union option.
      *

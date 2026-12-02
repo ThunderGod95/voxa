@@ -1,4 +1,4 @@
-import type { AutocompleteInteraction, GuildMember, Role, User } from "discord.js";
+import type { Attachment, AutocompleteInteraction, GuildMember, Role, User } from "discord.js";
 import type { z } from "zod";
 /**
  * Values Discord accepts for application-command choices and autocomplete.
@@ -131,10 +131,11 @@ export interface TimeValueDefinition extends BaseValueDefinition<"time", Date> {
     forwardDate: boolean;
     strict: boolean;
 }
+export type AttachmentValueDefinition = BaseValueDefinition<"attachment", Attachment>;
 /**
  * Value definitions that map directly onto one runtime parser.
  */
-export type ScalarValueDefinition = StringValueDefinition | IntegerValueDefinition | NumberValueDefinition | BooleanValueDefinition | UserValueDefinition | MemberValueDefinition | RoleValueDefinition | UrlValueDefinition | TimezoneValueDefinition | TimeValueDefinition;
+export type ScalarValueDefinition = StringValueDefinition | IntegerValueDefinition | NumberValueDefinition | BooleanValueDefinition | UserValueDefinition | MemberValueDefinition | RoleValueDefinition | UrlValueDefinition | TimezoneValueDefinition | TimeValueDefinition | AttachmentValueDefinition;
 /**
  * Semantic union of multiple possible value types.
  *
@@ -432,6 +433,10 @@ export type TimeArgumentOptions<Required extends boolean = false> = PositionalIn
 export type TimeOptionOptions<Required extends boolean = false> = NamedInputOptions<Required> & TimeValueOptions & {
     autocomplete?: ArgumentAutocompleteHandler<string>;
 };
+export type AttachmentArgumentOptions<Required extends boolean = false> = BaseInputOptions<Required>;
+export type AttachmentOptionOptions<Required extends boolean = false> = NamedInputOptions<Required>;
+export type AttachmentArgumentDefinition<Required extends boolean = false> = PositionalArgumentDefinition<AttachmentValueDefinition, Required>;
+export type AttachmentOptionDefinition<Required extends boolean = false> = NamedOptionDefinition<AttachmentValueDefinition, Required>;
 /**
  * Options for a standalone semantic union.
  */

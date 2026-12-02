@@ -99,6 +99,10 @@ export const argument = {
             strict: options.strict,
         }), options);
     },
+    /** Constructs a positional Discord attachment argument. */
+    attachment(options) {
+        return createPositionalDefinition(value.attachment(), options);
+    },
     /**
      * Constructs a positional union argument.
      *
@@ -188,6 +192,10 @@ export const option = {
             forwardDate: options.forwardDate,
             strict: options.strict,
         }), options);
+    },
+    /** Constructs a named Discord attachment option. */
+    attachment(options) {
+        return createNamedDefinition(value.attachment(), options);
     },
     /**
      * Constructs a named union option.

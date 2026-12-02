@@ -118,6 +118,20 @@ async function resolveScalarMessageValue(name, definition, input, message) {
             rawValue = role;
             break;
         }
+        case "attachment": {
+            const attachment = typeof input === "string" && /^[1-9]\d*$/.test(input)
+                ? message.attachments.at(Number(input) - 1)
+                : undefined;
+            if (!attachment) {
+                return {
+                    success: false,
+                    code: "ARGUMENT_NOT_FOUND",
+                    message: `Could not find an attachment for \`${name}\`.`,
+                };
+            }
+            rawValue = attachment;
+            break;
+        }
     }
     const validation = await definition._schema.safeParseAsync(rawValue);
     if (!validation.success) {
@@ -295,9 +309,16 @@ export async function parseMessageArguments(schema, message, input) {
     }
     const parsed = {};
     const positionalDefinitions = Object.entries(schema).filter((entry) => entry[1].placement === "positional");
+    let attachmentIndex = 0;
     for (const [name, definition] of positionalDefinitions) {
         let inputValue;
-        if (definition.rest) {
+        if (definition.value.type === "attachment") {
+            inputValue =
+                attachmentIndex < message.attachments.size
+                    ? String(++attachmentIndex)
+                    : undefined;
+        }
+        else if (definition.rest) {
             const remaining = stream.many().unwrapOr([]);
             if (remaining.length > 0) {
                 inputValue = remaining.map((parameter) => parameter.value).join(" ");
