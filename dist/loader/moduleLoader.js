@@ -73,7 +73,16 @@ export async function loadModules(config) {
     for (const filePath of moduleFiles) {
         const relativePath = path.relative(rootDirectory, filePath);
         try {
-            const moduleExports = await import(pathToFileURL(filePath).href);
+            const isBun = process.versions.bun !== undefined;
+            const moduleUrl = pathToFileURL(filePath);
+            let specifier = isBun ? filePath : moduleUrl.href;
+            if (config.cacheBustSince !== undefined) {
+                const { mtimeMs } = await fs.stat(filePath);
+                if (mtimeMs > config.cacheBustSince) {
+                    specifier += `?v=${mtimeMs}`;
+                }
+            }
+            const moduleExports = await import(specifier);
             const fileName = path.basename(filePath);
             const directoryName = path.dirname(relativePath);
             const directorySegments = directoryName === "."

@@ -45,6 +45,7 @@ export class CommandManager extends EventEmitter {
     config;
     accessController;
     static _instance;
+    helpRoute = null;
     /**
      * Creates a command manager.
      *
@@ -60,14 +61,9 @@ export class CommandManager extends EventEmitter {
         this.routes = this.registry.routes;
         this.commands = this.registry.commands;
         this.accessController = new CommandAccessController(this.config);
-        if (this.config.help) {
-            this.registry.register([
-                createGeneratedHelpRoute(this.config.help, {
-                    getRoutes: () => [...this.routes.values()],
-                    isDeveloper: (userId) => this.config.devIds.includes(userId),
-                    resolvePrefix: (context) => this.resolveHelpPrefix(context),
-                }),
-            ]);
+        this.helpRoute = this.createHelpRoute();
+        if (this.helpRoute) {
+            this.registry.register([this.helpRoute]);
         }
         CommandManager._instance = this;
     }
@@ -115,6 +111,20 @@ export class CommandManager extends EventEmitter {
      */
     registerCommandRoutes(routes) {
         this.registry.register(routes);
+    }
+    replaceCommandRoutes(routes) {
+        const helpRoute = this.createHelpRoute();
+        this.registry.replace(helpRoute ? [helpRoute, ...routes] : routes);
+    }
+    createHelpRoute() {
+        if (!this.config.help) {
+            return null;
+        }
+        return createGeneratedHelpRoute(this.config.help, {
+            getRoutes: () => [...this.routes.values()],
+            isDeveloper: (userId) => this.config.devIds.includes(userId),
+            resolvePrefix: (context) => this.resolveHelpPrefix(context),
+        });
     }
     /**
      * Handles a Discord message as a possible prefix command.

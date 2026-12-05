@@ -29,6 +29,11 @@ export interface ModuleLoaderConfig {
      * ```
      */
     allowedPrivateFileStems?: readonly string[];
+    /**
+     * When set, files modified after this epoch timestamp (ms) are imported
+     * with an mtime query parameter to bypass Node's ESM cache.
+     */
+    cacheBustSince?: number;
 }
 /**
  * Successfully imported filesystem module and its path metadata.

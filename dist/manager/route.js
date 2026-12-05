@@ -85,22 +85,31 @@ export class CommandRouteRegistry {
      * message-default parent conflicts with another route.
      */
     register(routes) {
+        this.apply(routes, false);
+    }
+    /**
+     * Atomically validates and replaces every registered route.
+     * Existing routes remain untouched if validation fails.
+     */
+    replace(routes) {
+        this.apply(routes, true);
+    }
+    apply(routes, replace) {
         const stagedCanonical = new Map();
         const stagedLookup = new Map();
         const stagedMessageDefaults = new Map();
         for (const route of routes) {
             validateCommandRoute(route);
             const canonicalKey = createRouteKey(route.path);
-            if (this.routes.has(canonicalKey) ||
+            if ((!replace && this.routes.has(canonicalKey)) ||
                 stagedCanonical.has(canonicalKey)) {
                 throw new Error(`Command route "${canonicalKey}" is already registered.`);
             }
             stagedCanonical.set(canonicalKey, route);
             for (const lookupKey of createRouteLookupKeys(route)) {
                 const existing = stagedLookup.get(lookupKey) ??
-                    this.routeLookup.get(lookupKey);
-                if (existing &&
-                    createRouteKey(existing.path) !== canonicalKey) {
+                    (replace ? undefined : this.routeLookup.get(lookupKey));
+                if (existing && createRouteKey(existing.path) !== canonicalKey) {
                     throw new Error(`Command route or alias "${lookupKey}" is already ` +
                         `registered by "${existing.path.join(" ")}".`);
                 }
@@ -108,39 +117,38 @@ export class CommandRouteRegistry {
             }
             for (const lookupKey of createMessageDefaultLookupKeys(route)) {
                 const existing = stagedMessageDefaults.get(lookupKey) ??
-                    this.messageDefaultLookup.get(lookupKey);
-                if (existing &&
-                    createRouteKey(existing.path) !== canonicalKey) {
+                    (replace ? undefined : this.messageDefaultLookup.get(lookupKey));
+                if (existing && createRouteKey(existing.path) !== canonicalKey) {
                     throw new Error(`Message-default route "${lookupKey}" is already ` +
                         `registered by "${existing.path.join(" ")}".`);
                 }
                 stagedMessageDefaults.set(lookupKey, route);
             }
         }
-        /*
-         * Prevent a real executable route from occupying a message-default
-         * parent path. Without this check, the explicit route would always
-         * shadow the default during longest-route resolution.
-         */
         for (const [lookupKey, defaultRoute] of stagedMessageDefaults) {
-            const explicitRoute = stagedLookup.get(lookupKey) ?? this.routeLookup.get(lookupKey);
+            const explicitRoute = stagedLookup.get(lookupKey) ??
+                (replace ? undefined : this.routeLookup.get(lookupKey));
             if (explicitRoute) {
                 throw new Error(`Message-default parent "${lookupKey}" for ` +
                     `"${defaultRoute.path.join(" ")}" conflicts with ` +
                     `the executable route "${explicitRoute.path.join(" ")}".`);
             }
         }
-        /*
-         * Perform the inverse check for routes registered after an existing
-         * message default.
-         */
-        for (const [lookupKey, explicitRoute] of stagedLookup) {
-            const defaultRoute = this.messageDefaultLookup.get(lookupKey);
-            if (defaultRoute) {
-                throw new Error(`Command route or alias "${lookupKey}" for ` +
-                    `"${explicitRoute.path.join(" ")}" conflicts with ` +
-                    `the message-default route "${defaultRoute.path.join(" ")}".`);
+        if (!replace) {
+            for (const [lookupKey, explicitRoute] of stagedLookup) {
+                const defaultRoute = this.messageDefaultLookup.get(lookupKey);
+                if (defaultRoute) {
+                    throw new Error(`Command route or alias "${lookupKey}" for ` +
+                        `"${explicitRoute.path.join(" ")}" conflicts with ` +
+                        `the message-default route "${defaultRoute.path.join(" ")}".`);
+                }
             }
+        }
+        if (replace) {
+            this.routes.clear();
+            this.commands.clear();
+            this.routeLookup.clear();
+            this.messageDefaultLookup.clear();
         }
         for (const [canonicalKey, route] of stagedCanonical) {
             this.routes.set(canonicalKey, route);

@@ -15,6 +15,7 @@ export interface CommandLoaderConfig extends CommandHandlerConfig {
      */
     recursive?: boolean;
 }
+export type CommandReloadResult = Omit<CommandLoaderResult, "manager" | "reload">;
 /**
  * Result of loading command modules.
  */
@@ -42,6 +43,11 @@ export interface CommandLoaderResult {
             error: string;
         }[];
     };
+    /**
+     * Re-imports modified command modules and atomically swaps routes in place.
+     * Does not touch Discord's REST API.
+     */
+    reload(): Promise<CommandReloadResult>;
 }
 /**
  * Discovers command modules and registers their canonical routes.

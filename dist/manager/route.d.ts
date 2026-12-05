@@ -101,6 +101,12 @@ export declare class CommandRouteRegistry {
      */
     register(routes: readonly CommandRoute[]): void;
     /**
+     * Atomically validates and replaces every registered route.
+     * Existing routes remain untouched if validation fails.
+     */
+    replace(routes: readonly CommandRoute[]): void;
+    private apply;
+    /**
      * Resolves an exact canonical route.
      *
      * Slash interactions use canonical Discord names and therefore do not use

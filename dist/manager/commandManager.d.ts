@@ -66,6 +66,7 @@ export declare class CommandManager extends EventEmitter {
     private readonly config;
     private readonly accessController;
     private static _instance;
+    private helpRoute;
     /**
      * Creates a command manager.
      *
@@ -107,6 +108,8 @@ export declare class CommandManager extends EventEmitter {
      * conflicts with an existing route.
      */
     registerCommandRoutes(routes: readonly CommandRoute[]): void;
+    replaceCommandRoutes(routes: readonly CommandRoute[]): void;
+    private createHelpRoute;
     /**
      * Handles a Discord message as a possible prefix command.
      *
