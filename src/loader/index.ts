@@ -26,6 +26,11 @@ export interface CommandLoaderConfig extends CommandHandlerConfig {
 	recursive?: boolean;
 }
 
+export type CommandReloadResult = Omit<
+	CommandLoaderResult,
+	"manager" | "reload"
+>;
+
 /**
  * Result of loading command modules.
  */
@@ -58,17 +63,19 @@ export interface CommandLoaderResult {
 			error: string;
 		}[];
 	};
+
+	/**
+	 * Re-imports modified command modules and atomically swaps routes in place.
+	 * Does not touch Discord's REST API.
+	 */
+	reload(): Promise<CommandReloadResult>;
 }
 
-/**
- * Discovers command modules and registers their canonical routes.
- */
-export async function loadCommands(
+async function loadCommandBatch(
 	config: CommandLoaderConfig,
-): Promise<CommandLoaderResult> {
-	const logger = config.logger ?? console;
-	const manager = new CommandManager(config);
-
+	logger: NonNullable<CommandLoaderConfig["logger"]>,
+	cacheBustSince?: number,
+) {
 	const imported = await loadModules({
 		directory: config.directory,
 		recursive: config.recursive ?? true,
@@ -79,6 +86,7 @@ export async function loadCommands(
 		 * files remain private.
 		 */
 		allowedPrivateFileStems: ["_group"],
+		cacheBustSince,
 	});
 
 	const resolved = resolveCommandModules(imported.successful);
@@ -93,8 +101,6 @@ export async function loadCommands(
 		logger.error(`Failed to resolve ${failure.file}: ${failure.error}`);
 	}
 
-	manager.registerCommandRoutes(resolved.routes);
-
 	const slashCommandPayloads = createSlashCommandPayloads(resolved.routes);
 
 	const groupCount = new Set(
@@ -106,17 +112,51 @@ export async function loadCommands(
 	).size;
 
 	return {
-		manager,
-		slashCommandPayloads,
-		restPayloads: slashCommandPayloads,
+		routes: resolved.routes,
+		result: {
+			slashCommandPayloads,
+			restPayloads: slashCommandPayloads,
+			diagnostics: {
+				loadedCount: resolved.routes.length,
+				groupCount,
+				skippedCount: resolved.skipped.length,
+				failedCount: failed.length,
+				skipped: resolved.skipped,
+				failed,
+			},
+		},
+	};
+}
 
-		diagnostics: {
-			loadedCount: resolved.routes.length,
-			groupCount,
-			skippedCount: resolved.skipped.length,
-			failedCount: failed.length,
-			skipped: resolved.skipped,
-			failed,
+/**
+ * Discovers command modules and registers their canonical routes.
+ */
+export async function loadCommands(
+	config: CommandLoaderConfig,
+): Promise<CommandLoaderResult> {
+	const logger = config.logger ?? console;
+	const manager = new CommandManager(config);
+	const loadedAt = Date.now();
+
+	const initial = await loadCommandBatch(config, logger);
+	manager.registerCommandRoutes(initial.routes);
+
+	return {
+		manager,
+		...initial.result,
+
+		async reload(): Promise<CommandReloadResult> {
+			const next = await loadCommandBatch(config, logger, loadedAt);
+
+			if (next.result.diagnostics.failedCount > 0) {
+				throw new Error(
+					`Command reload aborted: ${next.result.diagnostics.failedCount} modules failed to load.`,
+				);
+			}
+
+			manager.replaceCommandRoutes(next.routes);
+
+			return next.result;
 		},
 	};
 }

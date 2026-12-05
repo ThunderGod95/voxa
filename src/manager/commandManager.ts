@@ -125,6 +125,8 @@ export class CommandManager extends EventEmitter {
 
 	private static _instance: CommandManager | undefined;
 
+	private helpRoute: CommandRoute | null = null;
+
 	/**
 	 * Creates a command manager.
 	 *
@@ -145,16 +147,10 @@ export class CommandManager extends EventEmitter {
 
 		this.accessController = new CommandAccessController(this.config);
 
-		if (this.config.help) {
-			this.registry.register([
-				createGeneratedHelpRoute(this.config.help, {
-					getRoutes: () => [...this.routes.values()],
+		this.helpRoute = this.createHelpRoute();
 
-					isDeveloper: (userId) => this.config.devIds.includes(userId),
-
-					resolvePrefix: (context) => this.resolveHelpPrefix(context),
-				}),
-			]);
+		if (this.helpRoute) {
+			this.registry.register([this.helpRoute]);
 		}
 
 		CommandManager._instance = this;
@@ -209,6 +205,24 @@ export class CommandManager extends EventEmitter {
 	 */
 	public registerCommandRoutes(routes: readonly CommandRoute[]): void {
 		this.registry.register(routes);
+	}
+
+	public replaceCommandRoutes(routes: readonly CommandRoute[]): void {
+		const helpRoute = this.createHelpRoute();
+
+		this.registry.replace(helpRoute ? [helpRoute, ...routes] : routes);
+	}
+
+	private createHelpRoute(): CommandRoute | null {
+		if (!this.config.help) {
+			return null;
+		}
+
+		return createGeneratedHelpRoute(this.config.help, {
+			getRoutes: () => [...this.routes.values()],
+			isDeveloper: (userId) => this.config.devIds.includes(userId),
+			resolvePrefix: (context) => this.resolveHelpPrefix(context),
+		});
 	}
 
 	/**
